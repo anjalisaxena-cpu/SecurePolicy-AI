@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ 'Create account' if mode=='signup' else 'Sign in' }} · SecurePolicy AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08111f;--panel:#111d2e;--line:#29405b;--text:#edf5ff;--muted:#9fb1c8;--cyan:#58d8e8;--blue:#5e9dff;--red:#ff8290}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,#17375e,transparent 65%),var(--bg);color:var(--text);font:15px/1.55 Segoe UI,Inter,system-ui,sans-serif;display:grid;place-items:center;padding:22px}.auth{width:min(100%,455px);border:1px solid var(--line);border-radius:19px;padding:28px;background:linear-gradient(155deg,#14243a,#0b1727);box-shadow:0 25px 70px #0005}.brand{display:flex;align-items:center;gap:12px;margin-bottom:23px}.mark{width:44px;height:44px;display:grid;place-items:center;border:1px solid #2c6681;border-radius:14px;background:#102d45;color:#8debf1;font-size:21px}.brand h1{margin:0;font-size:20px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}h2{font-size:19px;margin:0 0 4px}.hint{color:var(--muted);font-size:12px;margin:0 0 16px}label{display:block;color:#c7d5e6;font-size:12px;margin:13px 0 5px}input{width:100%;color:var(--text);background:#091422;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #1b607040}button{width:100%;margin-top:18px;border:0;border-radius:9px;padding:11px;color:#06141c;background:linear-gradient(110deg,var(--cyan),#76b8ff);font-weight:700;cursor:pointer}.error{padding:10px 12px;margin:12px 0;border:1px solid #763b46;border-radius:9px;background:#351a21;color:#ffc1c8;font-size:12px}.notice{padding:11px;border:1px solid #69501f;border-radius:10px;background:#302613;color:#ffe6ad;font-size:11px;margin:14px 0}.switch{margin-top:16px;text-align:center;color:var(--muted);font-size:12px}.switch a{color:#82dce9;text-decoration:none}.small{color:var(--muted);font-size:10px;margin-top:14px}
+  </style>
+</head>
+<body>
+  <main class="auth">
+    <div class="brand"><div class="mark">⬡</div><div><h1>SecurePolicy AI</h1><p>Policy answers with page-level evidence</p></div></div>
+    <h2>{{ 'Create your account' if mode=='signup' else 'Welcome back' }}</h2>
+    <p class="hint">{{ 'Your account and policy data stay in this local app.' if mode=='signup' else 'Sign in to reach your policy workspace.' }}</p>
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('signup' if mode=='signup' else 'login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if mode=='signup' %}<label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ values.get('full_name','') }}" autocomplete="name" maxlength="100" required>{% endif %}
+      <label for="email">Email</label><input id="email" name="email" type="email" value="{{ values.get('email','') }}" autocomplete="email" maxlength="254" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode=='signup' else 'current-password' }}" minlength="{{ 10 if mode=='signup' else 1 }}" maxlength="128" required>
+      {% if mode=='signup' %}<label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>{% endif %}
+      <button type="submit">{{ 'Create account' if mode=='signup' else 'Sign in' }}</button>
+    </form>
+    {% if mode=='signup' and first_account %}<div class="notice"><strong>First account:</strong> This account receives local administrator access so you can approve policies and share files. Create it yourself before other people use this computer.</div>{% elif mode=='signup' %}<div class="small">New accounts receive standard user access. An administrator approves uploaded policies.</div>{% endif %}
+    <div class="switch">{% if mode=='signup' %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New here? <a href="{{ url_for('signup') }}">Create an account</a>{% endif %}</div>
+    <div class="small">Local development mode · no email is sent · passwords are salted and hashed. Each sign-in uses a browser-session cookie and expires after 30 minutes idle.</div>
+  </main>
+</body>
+</html>
